@@ -1,6 +1,6 @@
 <?php
 /**
- * Structured metadata view for a standalone manuscript or printed book.
+ * Structured metadata view for a manuscript, printed book, or contained text.
  *
  * The Work page presents these resources inside transmission accordions. This
  * partial gives their own item pages the same editorial grouping and visual
@@ -11,7 +11,14 @@ $escape = $this->plugin('escapeHtml');
 $translate = $this->plugin('translate');
 $lang = $this->lang();
 $resourceClass = $resource->resourceClass();
+$resourceClassTerm = $resourceClass ? $resourceClass->term() : null;
+$containedWorkClasses = [
+    'yido:SingleWorkInManuscript' => 'yido:Manuscript',
+    'yido:SingleWorkInPrintedBook' => 'yido:PrintedBook',
+];
+$isContainedWork = isset($containedWorkClasses[$resourceClassTerm]);
 $contextsInHoldings = $resourceClass && 'yido:PrintedBook' === $resourceClass->term();
+$showValueAnnotations = $this->fallbackSetting('show_value_annotations', ['site'], true);
 
 $this->htmlElement('body')->appendAttribute('class', 'witness-show');
 
@@ -28,7 +35,7 @@ $isRtlTerm = static function ($term) {
 };
 
 // Retain Omeka's data-type rendering, adding the adaptations used in the Work accordion for booleans, resource links, and Hebrew-script values.
-$renderValue = function ($value, $rtl = false) use ($escape, $translate, $lang) {
+$renderValue = function ($value, $rtl = false, $includeAnnotations = true) use ($escape, $translate, $lang, $showValueAnnotations) {
     if ('boolean' === $value->type()) {
         $isTrue = in_array(strtolower(trim((string) $value->value())), ['1', 'true'], true);
         $label = $translate($isTrue ? 'Yes' : 'No');
@@ -61,7 +68,23 @@ $renderValue = function ($value, $rtl = false) use ($escape, $translate, $lang) 
         $attributes .= ' dir="rtl"';
     }
 
-    return sprintf('<span class="work-value"%s>%s</span>', $attributes, $html);
+    $valueHtml = sprintf('<span class="work-value"%s>%s</span>', $attributes, $html);
+    $annotation = $value->valueAnnotation();
+    if ($annotation && $showValueAnnotations && $includeAnnotations) {
+        $expanded = 'expanded' === $showValueAnnotations;
+        $toggleLabel = $escape($translate($expanded ? 'Collapse' : 'Expand'));
+        $annotationLabel = $escape($translate('Has annotation'));
+        $valueHtml .= sprintf(
+            ' <a href="#" class="%s" aria-label="%s"><span class="has-annotation o-icon-annotation" role="img" title="%s" aria-label="%s"></span></a><div class="collapsible annotation">%s</div>',
+            $expanded ? 'collapse' : 'expand',
+            $toggleLabel,
+            $annotationLabel,
+            $annotationLabel,
+            $annotation->displayValues()
+        );
+    }
+
+    return $valueHtml;
 };
 
 $hasAnyValues = static function ($subject, array $fields) use ($valueList) {
@@ -97,10 +120,12 @@ $renderFields = function ($subject, array $fields) use ($escape, $valueList, $is
 };
 
 // Full metadata for standalone records; Work previews use the first two sections.
-$titlesSectionLabel = $translate('Titles and text');
+$titlesSectionLabel = $translate('Titles and Content');
 $holdingsSectionLabel = $translate('Holdings and access');
+$notesSectionLabel = $translate('Notes and bibliography');
 $witnessSections = [
     $titlesSectionLabel => [
+        'yido:manuscriptName' => $translate('Manuscript name'),
         'yido:shortTitleAlt' => $translate('Alternative title'),
         'yido:shortTitleYiddishAlt' => $translate('Alternative title (Yiddish)'),
         'yido:incipit' => $translate('Incipit'),
@@ -112,6 +137,8 @@ $witnessSections = [
     ],
     $translate('Creation and publication') => [
         'dcterms:creator' => $translate('Creator'),
+        'yido:creator' => $translate('Creator'),
+        'yido:creatorYiddish' => $translate('Creator (Yiddish)'),
         'yido:publisher' => $translate('Printer / publisher'),
         'yido:publisherYiddish' => $translate('Printer / publisher (Yiddish)'),
         'yido:placeOfPublication' => $translate('Place of publication'),
@@ -149,7 +176,9 @@ $witnessSections = [
         'yido:illustrations' => $translate('Illustrations'),
         'yido:capitalLetters' => $translate('Initials / capital letters'),
         'yido:glosses' => $translate('Glosses'),
+        'yido:marginalia' => $translate('Marginalia'),
         'yido:rubrications' => $translate('Rubrications'),
+        'yido:specialFeatures' => $translate('Special features'),
     ],
     $holdingsSectionLabel => [
         'yido:institution' => $translate('Institutions'),
@@ -157,13 +186,14 @@ $witnessSections = [
         'yido:callNumber' => $translate('Shelfmarks'),
         'yido:digitalCopy' => $translate('Digital copies'),
     ],
-    $translate('Notes and bibliography') => [
-        'yido:specialFeatures' => $translate('Special features'),
+    $notesSectionLabel => [
         'yido:remarks' => $translate('Remarks'),
         'yido:reprintOf' => $translate('Reprint of'),
         'yido:researchLiterature' => $translate('Research literature'),
     ],
 ];
+
+$contents = $valueList($resource, 'yido:content');
 
 $contextFields = [
     'yido:origin' => $translate('Origin'),
@@ -171,62 +201,65 @@ $contextFields = [
     'yido:place' => $translate('Place'),
 ];
 
-// A collection context (for example a Genizah) links to this witness through yido:content. Resolve public incoming relations, with an API fallback when
-// subjectValues() does not expose the relation in a resource-page block.
-$contexts = [];
-$incomingValues = $resource->subjectValues();
-foreach (($incomingValues['yido:content'] ?? []) as $subjectValue) {
-    $context = $subjectValue->resource();
-    if ($context && $context->isPublic()) {
-        $contexts[$context->id()] = $context;
+// Omeka groups incoming values by display label. Index the source items by
+// property term instead, respecting the site's incoming-resource filter.
+$siteId = $this->siteSetting('exclude_resources_not_in_site') ? $this->currentSite()->id() : null;
+$incomingValues = [];
+foreach ($resource->subjectValues(null, null, null, null, $siteId) as $subjectValues) {
+    foreach ($subjectValues as $subjectValueData) {
+        $subjectValue = $subjectValueData['val'];
+        $source = $subjectValue->resource();
+        if ($source && $source->isPublic() && 'items' === $source->resourceName()) {
+            $incomingValues[$subjectValue->property()->term()][$source->id()] = $source;
+        }
     }
 }
-if (!$contexts) {
-    $contextResults = $this->api()->search('items', [
+$incomingItems = function ($term) use ($resource, $incomingValues, $siteId) {
+    if (!empty($incomingValues[$term])) {
+        return $incomingValues[$term];
+    }
+    // Resource-page blocks may omit subject values; retain an API fallback.
+    $query = [
+        'is_public' => true,
         'property' => [[
-            'property' => 'yido:content',
+            'property' => $term,
             'type' => 'res',
             'text' => $resource->id(),
         ]],
-    ])->getContent();
-    foreach ($contextResults as $context) {
-        if ($context->isPublic()) {
-            $contexts[$context->id()] = $context;
+    ];
+    if ($siteId) {
+        $query['site_id'] = $siteId;
+    }
+    $items = [];
+    foreach ($this->api()->search('items', $query)->getContent() as $source) {
+        if ($source->isPublic()) {
+            $items[$source->id()] = $source;
         }
+    }
+    return $items;
+};
+
+// A collection context (for example a Genizah) links through yido:content.
+$contexts = $incomingItems('yido:content');
+$reprints = $incomingItems('yido:reprintOf');
+
+// Some texts identify their parent only through isPartOf. Add those to Contents
+// without duplicating outgoing content entries or losing their annotations.
+$incomingContents = $incomingItems('yido:isPartOf');
+foreach ($contents as $contentValue) {
+    $contentResource = $contentValue->valueResource();
+    if ($contentResource) {
+        unset($incomingContents[$contentResource->id()]);
     }
 }
 
-// Works link to their witnesses through the transmission properties. Follow
-// the incoming relation so the return link stays in sync with Omeka's data.
-$workRelation = $resourceClass && 'yido:Manuscript' === $resourceClass->term()
-    ? 'yido:manuscripts'
-    : 'yido:printedEditions';
-$works = [];
-foreach (($incomingValues[$workRelation] ?? []) as $subjectValue) {
-    $work = $subjectValue->resource();
-    $workClass = $work ? $work->resourceClass() : null;
-    if ($work && $work->isPublic() && $workClass && 'yido:Work' === $workClass->term()) {
-        $works[$work->id()] = $work;
-    }
-}
-if (!$works) {
-    $workResults = $this->api()->search('items', [
-        'property' => [[
-            'property' => $workRelation,
-            'type' => 'res',
-            'text' => $resource->id(),
-        ]],
-    ])->getContent();
-    foreach ($workResults as $work) {
-        $workClass = $work->resourceClass();
-        if ($work->isPublic() && $workClass && 'yido:Work' === $workClass->term()) {
-            $works[$work->id()] = $work;
-        }
-    }
+// Parent navigation lives beneath the class badge, outside this metadata view.
+if ($isContainedWork) {
+    $contexts = [];
 }
 
 // Structured fields are removed from the generic fallback to avoid duplicate output. The title fields are already represented by the page heading.
-$handledTerms = ['dcterms:title', 'yido:shortTitle', 'yido:shortTitleYiddish'];
+$handledTerms = ['dcterms:title', 'yido:shortTitle', 'yido:shortTitleYiddish', 'yido:content'];
 foreach ($witnessSections as $sectionFields) {
     $handledTerms = array_merge($handledTerms, array_keys($sectionFields));
 }
@@ -234,6 +267,20 @@ foreach ($witnessSections as $sectionFields) {
 $valueData = $values instanceof Traversable ? iterator_to_array($values, false) : $values;
 $otherValues = [];
 foreach ($valueData as $propertyData) {
+    if ($isContainedWork && 'yido:isPartOf' === $propertyData['property']->term()) {
+        // Omit the links moved to the heading. Keep literal, unexpected, and
+        // annotated values available through the normal metadata fallback.
+        $propertyData['values'] = array_filter($propertyData['values'], static function ($value) use ($containedWorkClasses, $resourceClassTerm) {
+            $parent = $value->valueResource();
+            $parentClass = $parent ? $parent->resourceClass() : null;
+            return !$parent || !$parent->isPublic() || 'items' !== $parent->resourceName()
+                || !$parentClass || $parentClass->term() !== $containedWorkClasses[$resourceClassTerm]
+                || $value->valueAnnotation();
+        });
+        if (!$propertyData['values']) {
+            continue;
+        }
+    }
     if (!in_array($propertyData['property']->term(), $handledTerms, true)) {
         $otherValues[] = $propertyData;
     }
@@ -260,25 +307,13 @@ foreach ($valueData as $propertyData) {
 
         <?php foreach ($witnessSections as $sectionLabel => $sectionFields): ?>
             <?php $hasSectionValues = $hasAnyValues($resource, $sectionFields); ?>
-            <?php $showWorks = $works && $sectionLabel === $titlesSectionLabel; ?>
             <?php $showContexts = $contextsInHoldings && $contexts && $sectionLabel === $holdingsSectionLabel; ?>
-            <?php if ($hasSectionValues || $showWorks || $showContexts): ?>
+            <?php $showReprints = $reprints && $sectionLabel === $notesSectionLabel; ?>
+            <?php if ($hasSectionValues || $showContexts || $showReprints): ?>
             <section class="witness-section">
                 <h3><?php echo $escape($sectionLabel); ?></h3>
                 <dl class="work-field-grid">
                     <?php echo $renderFields($resource, $sectionFields); ?>
-                    <?php if ($showWorks): ?>
-                    <div class="work-field">
-                        <dt><?php echo $escape($translate('Work')); ?></dt>
-                        <dd>
-                            <ul class="work-value-list">
-                                <?php foreach ($works as $work): ?>
-                                <li><span class="work-value"><a href="<?php echo $escape($work->url()); ?>"><?php echo $escape($work->displayTitle(null, $lang)); ?></a></span></li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </dd>
-                    </div>
-                    <?php endif; ?>
                     <?php if ($showContexts): ?>
                         <?php foreach ($contexts as $context): ?>
                         <?php
@@ -295,7 +330,41 @@ foreach ($valueData as $propertyData) {
                         </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
+                    <?php if ($showReprints): ?>
+                    <div class="work-field">
+                        <dt><?php echo $escape($translate('Reprints')); ?></dt>
+                        <dd>
+                            <ul class="work-value-list">
+                                <?php foreach ($reprints as $reprint): ?>
+                                <li><span class="work-value"><a href="<?php echo $escape($reprint->url()); ?>"><?php echo $escape($reprint->displayTitle(null, $lang)); ?></a></span></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </dd>
+                    </div>
+                    <?php endif; ?>
                 </dl>
+            </section>
+            <?php endif; ?>
+
+            <?php if ($sectionLabel === $titlesSectionLabel && ($contents || $incomingContents)): ?>
+            <section class="witness-section witness-contents">
+                <h3><?php echo $escape($translate('Contents')); ?></h3>
+                <ul class="work-value-list">
+                    <?php foreach ($contents as $contentValue): ?>
+                    <li>
+                        <?php echo $renderValue($contentValue, false, false); ?>
+                        <?php $contentAnnotation = $contentValue->valueAnnotation(); ?>
+                        <?php if ($contentAnnotation && $showValueAnnotations): ?>
+                        <div class="contents-annotation">
+                            <?php echo $contentAnnotation->displayValues(); ?>
+                        </div>
+                        <?php endif; ?>
+                    </li>
+                    <?php endforeach; ?>
+                    <?php foreach ($incomingContents as $contentResource): ?>
+                    <li><span class="work-value"><a href="<?php echo $escape($contentResource->url()); ?>"><?php echo $escape($contentResource->displayTitle(null, $lang)); ?></a></span></li>
+                    <?php endforeach; ?>
+                </ul>
             </section>
             <?php endif; ?>
         <?php endforeach; ?>
