@@ -73,7 +73,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-    color: $uni-blau;
+    color: black;
     line-height: 1.25;
 }
 
@@ -1564,7 +1564,9 @@ body.browse .metadata-search-context {
 // ITEM TYPE:
 // Replace Omeka's generic "Item" heading with a compact resource-class label
 // that identifies the catalogue record as a Work, Printed Book, Genizah, etc.
-.resource-heading {
+// Scope custom typography and spacing to #content so the shared heading and
+// paragraph rules do not override the compact item layout.
+#content .resource-heading {
     align-items: baseline;
     display: flex;
     gap: $spacing-m;
@@ -1591,7 +1593,7 @@ body.browse .metadata-search-context {
     text-align: right;
 }
 
-.resource-type {
+#content .resource-type {
     margin: 0;
 }
 
@@ -1643,7 +1645,7 @@ a.resource-class-badge {
     display: none;
 }
 
-.work-view {
+#content .work-view {
     --work-border: #d7dce7;
     --work-panel: #f6f7fa;
     --work-panel-strong: #e8ebf2;
@@ -1681,7 +1683,7 @@ a.resource-class-badge {
     }
 }
 
-.work-title-yiddish {
+#content .work-title-yiddish {
     font-size: 1.35 * $base-font-size;
     line-height: 1.4;
     margin: 0 0 $spacing-l;
@@ -1712,7 +1714,7 @@ a.resource-class-badge {
     }
 }
 
-.work-alternative-titles p {
+#content .work-alternative-titles p {
     margin-bottom: $spacing-m;
 }
 
@@ -1851,7 +1853,7 @@ a.resource-class-badge {
     max-width: 80rem;
 }
 
-.standalone-witness-content {
+#content .standalone-witness-content {
     border: 1px solid var(--work-border);
     border-radius: .35rem;
 
@@ -1928,6 +1930,10 @@ a.resource-class-badge {
     margin: 0;
 }
 
+.work-field-grid > .work-field-full-width {
+    grid-column: 1 / -1;
+}
+
 .resource.show .work-view .work-field {
     min-width: 0;
 
@@ -1946,6 +1952,24 @@ a.resource-class-badge {
         margin: 0;
         padding: 0;
         width: 100%;
+    }
+}
+
+.resource.show .work-view .work-field-boolean {
+    dt {
+        display: inline;
+        margin: 0 .5rem 0 0;
+        width: auto;
+    }
+
+    dd {
+        display: inline;
+        width: auto;
+    }
+
+    .work-value-list,
+    li {
+        display: inline;
     }
 }
 
@@ -1977,10 +2001,15 @@ a.resource-class-badge {
     }
 
     li + li {
-        border-top: 1px solid var(--work-border);
         margin-top: .35rem;
         padding-top: .35rem;
     }
+}
+
+.work-value-list.work-research-literature {
+    font-size: .9em;
+    list-style: disc;
+    padding-inline-start: 1.25em;
 }
 
 .work-value[dir="rtl"] {
@@ -2009,7 +2038,7 @@ a.resource-class-badge {
     color: #8b2727;
 }
 
-.witness-record-link {
+#content .witness-record-link {
     margin: (1.5 * $spacing-l) 0 0;
 
     a::after {
@@ -2027,7 +2056,7 @@ a.resource-class-badge {
 
     /* @group ----- Work detail ----- */
 
-    .resource-heading {
+    #content .resource-heading {
         align-items: flex-start;
         flex-direction: column;
         gap: 0;
@@ -2043,11 +2072,11 @@ a.resource-class-badge {
         text-align: left;
     }
 
-    .work-view {
+    #content .work-view {
         margin-top: 0;
     }
 
-    .work-title-yiddish {
+    #content .work-title-yiddish {
         font-size: 1.15 * $base-font-size;
     }
 
