@@ -49,6 +49,7 @@ Open **Site → Theme → Edit theme settings**. Settings apply to each site sep
 
 See the [configuration guide](docs/configuration.md) for field behavior,
 footer-link examples, search details, and font configuration.
+Onheyb-specific metadata and editorial decisions are documented in [DEV.md](DEV.md).
 
 ## Development
 

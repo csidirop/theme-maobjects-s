@@ -158,6 +158,18 @@ These are **site settings**, rather than theme settings:
   metadata; original files, citations, CSV/bulk exports, and Classic RSS/Atom
   endpoints are separate integrations.
 
+### Holdings and access
+
+- Work, Manuscript, and Printed Book pages show `yido:institution`, `yido:place`,
+  and `yido:callNumber` as a table when all three have the same nonzero value count.
+- Values are paired by their saved order. Editors must keep the institution,
+  place, and shelfmark entries aligned; equal counts cannot verify the pairing.
+- Enter multiple shelfmarks for one institution in a single value, for example
+  `M 8; R 10`.
+- Missing properties or unequal counts retain separate metadata lists. Digital
+  copies and collection context remain separate.
+- On narrow screens, each holding stacks its institution above place and shelfmarks.
+
 ## Fonts and stylesheets
 
 - Palette: Mannheim blue `#00325d` and light blue `#abb8ca`.
