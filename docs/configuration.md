@@ -85,6 +85,9 @@ Use one `"url":"label"` pair per line in link columns and legal links:
 
 ### Results and layouts
 
+- A single resource-template filter uses its resource-class name as the item
+  browse heading, falling back to the template label if no class is assigned.
+  The duplicate template filter is hidden; other active filters remain visible.
 - Items, item sets, Hierarchy item results, and browse-preview blocks share
   result-card styling. Locale filtering and preview component choices remain active.
 - Lists alternate backgrounds and place thumbnails beside text. Missing images
@@ -92,6 +95,10 @@ Use one `"url":"label"` pair per line in link columns and legal links:
 - **Show resource class labels in browse results** adds a muted label at the
   upper right. Narrow lists and grid cards give it its own line. Enabled by
   default; records without a class omit the label.
+- Card descriptions are limited to 300 characters, including an ellipsis,
+  ending at a word boundary where possible.
+- When available, Yiddish titles appear below main titles with right-to-left
+  direction. Both titles link to the record; hiding preview headings hides both.
 - **Layout for Browse Pages** offers a fixed grid/list or a toggle with either
   default. The `browse_layout` query parameter survives sorting and pagination.
 - Toggle mode works with a GET form without JavaScript. With JavaScript, the
@@ -102,7 +109,8 @@ Use one `"url":"label"` pair per line in link columns and legal links:
 
 ### Search context and filter removal
 
-- Filtered item and item-set browse pages use **Search results** as the heading.
+- Other filtered item pages and filtered item-set browse pages use
+  **Search results** as the heading.
   Ordinary browsing keeps **Items** or **Item sets**; collection pages retain
   their collection heading. Sorting or paging alone does not count as a search.
 - Active filters appear beneath the heading with muted field names and emphasized
@@ -148,12 +156,11 @@ These are **site settings**, rather than theme settings:
 - AdvancedResourceTemplate property groups are supported when the module is
   available; standard metadata output remains the fallback.
 - **Boolean value display:** choose True/False, Yes/No, or accessible checkmark/X icons.
-- **Show metadata output links:** enabled by default for resources and browse
-  results. Disable when another module already supplies equivalent controls.
+- **Show metadata output links:** enabled by default on individual item,
+  item-set, and media pages. Browse and search lists, including Hierarchy
+  results, hide these links. Disable when another module supplies equivalent controls.
 - JSON-LD uses Omeka's public API. Omeka S 4.1+ also offers RDF/XML, Turtle,
   N3, and N-Triples where supported; no export module is required.
-- **Metadata formats (this page)** exports exactly the displayed resource IDs,
-  including search and collection filters. Empty results show no output links.
 - Resource pages link to that resource's representation. These outputs contain
   metadata; original files, citations, CSV/bulk exports, and Classic RSS/Atom
   endpoints are separate integrations.
