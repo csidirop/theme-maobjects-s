@@ -6,8 +6,24 @@ $uni-blau-hell: #abb8ca;
 $surface-muted: #f6f6f6;
 $control-border: mix($uni-blau, $uni-blau-hell, 35%);
 $control-height: 2.5rem;
-$font-family-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+$font-family-sans: myriad-pro, "DejaVu Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+$font-family-scholarly: "DejaVu Sans", sans-serif;
+
+// Bundle the full character sets, including Greek and Hebrew, in all four styles.
+@each $filename, $style, $weight in
+    ('DejaVuSans', normal, 400),
+    ('DejaVuSans-Bold', normal, 700),
+    ('DejaVuSans-Oblique', italic, 400),
+    ('DejaVuSans-BoldOblique', italic, 700) {
+    @font-face {
+        font-family: "DejaVu Sans";
+        font-style: $style;
+        font-weight: $weight;
+        font-display: swap;
+        src: url("../fonts/#{$filename}.ttf") format("truetype");
+    }
+}
 
 @mixin button_blau {
     border: .1875rem solid $uni-blau;
@@ -49,6 +65,11 @@ body {
             outline-color: $uni-blau;
         }
     }
+}
+
+// Apply to complete values so base letters and combining marks share a font.
+[lang|="el" i], [lang|="grc" i], [lang|="he" i], [lang|="yi" i], .transliteration {
+    font-family: $font-family-scholarly;
 }
 
 h1, h2, h3, h4, h5, h6 {

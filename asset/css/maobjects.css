@@ -27,8 +27,36 @@
   src: url("../fonts/CrimsonText-BoldItalic.woff2") format("woff2"), url("../fonts/CrimsonText-BoldItalic.woff") format("woff");
 }
 @media screen {
+  @font-face {
+    font-family: "DejaVu Sans";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/DejaVuSans.ttf") format("truetype");
+  }
+  @font-face {
+    font-family: "DejaVu Sans";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/DejaVuSans-Bold.ttf") format("truetype");
+  }
+  @font-face {
+    font-family: "DejaVu Sans";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/DejaVuSans-Oblique.ttf") format("truetype");
+  }
+  @font-face {
+    font-family: "DejaVu Sans";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/DejaVuSans-BoldOblique.ttf") format("truetype");
+  }
   html {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    font-family: myriad-pro, "DejaVu Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
   }
 
   body {
@@ -49,6 +77,10 @@
   }
   body a:focus {
     outline-color: #00325d;
+  }
+
+  [lang|=el i], [lang|=grc i], [lang|=he i], [lang|=yi i], .transliteration {
+    font-family: "DejaVu Sans", sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {

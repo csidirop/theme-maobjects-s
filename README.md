@@ -21,7 +21,9 @@ Add MAObjects S styling to `asset/sass/_maobjects.scss` and rebuild both stylesh
 
 MAObjects S uses the current Classic Mannheim palette (`#00325d` and `#abb8ca`), with shared link, heading, form, button, and keyboard-focus styles. Body text stays at 18 pixels with a 1.5 line height; standard form controls share a 2.5rem minimum height. Header quick search and footer typography retain their own compact sizes.
 
-Text uses a local system sans-serif stack starting with `system-ui`, followed by platform fonts and Arial/Noto/Liberation Sans fallbacks. It does not require Myriad Pro, a font service, or a university stylesheet. Bundled upstream font files and third-party notices are retained; icon fonts and monospace code retain their own font families.
+Text requests `myriad-pro` first, matching the Classic MAObjects theme. The installation must supply that font family; this theme does not bundle or load Myriad Pro. The theme bundles DejaVu Sans 2.37 as the next fallback, followed by `system-ui` and platform fonts. Regular, bold, oblique, and bold oblique styles retain their full character sets, including Latin combining diacritics, Greek, and Hebrew/Yiddish script. The font licence and credits are in `asset/fonts/DejaVu-LICENSE.txt`.
+
+Text marked with `lang="el"`, `lang="grc"`, `lang="he"`, or `lang="yi"` explicitly uses DejaVu Sans, including regional language tags. Apply the `transliteration` class to complete Latin transliteration values to keep base letters and combining marks in the same font even when Myriad Pro is available. These font rules do not change text direction; retain appropriate `dir` attributes for right-to-left text. Bundled upstream font files and third-party notices are retained; icon fonts and monospace code retain their own font families.
 
 ### Sass Tasks
 
