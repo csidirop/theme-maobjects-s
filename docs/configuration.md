@@ -187,6 +187,11 @@ These are **site settings**, rather than theme settings:
 - Different authority IDs and unlinked spelling variants are not merged.
 - Native exact search trims query input. Leading whitespace or trailing
   newlines in saved names can prevent a match; the theme does not clean metadata.
+- Item-search context uses role-specific names for these fields and holdings
+  institutions/places, for example **Holding place: Veitshöchheim**. Only positive
+  exact/resource filters for these supported fields get the custom names; other
+  properties and operators keep native names. Shared value resolution, styling,
+  and individual filter-removal links remain active.
 
 ### Features
 
@@ -196,6 +201,11 @@ These are **site settings**, rather than theme settings:
   links have no hover underline or focus outline.
 - No matches explicitly recorded false values; missing metadata and descriptive
   notes are excluded. Special features and descriptive Marginalia remain text.
+- Results show one readable filter, for example **Illustrations: Yes**. Its ×
+  removes the complete feature condition while retaining other filters and sort
+  settings. Advanced search retains the underlying native conditions; edited
+  or extended property queries show those conditions individually.
+
 ### Holdings and access
 
 - Work, Manuscript, and Printed Book pages show `yido:institution`, `yido:place`,

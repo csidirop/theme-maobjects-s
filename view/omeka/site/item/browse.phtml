@@ -34,7 +34,7 @@ if (!isset($itemSet)) {
     }
 }
 // Render displayed filters once, after choosing any template-specific heading.
-$searchFilters = trim((string) $this->searchFilters(null, $filterQuery));
+$searchFilters = trim((string) $this->searchFilters('common/metadata-search-filters', $filterQuery));
 $browseTitle = $browseTitle ?? $translate($searchFilters !== '' ? 'Search results' : 'Items');
 ?>
 <?php if (isset($itemSet)): ?>

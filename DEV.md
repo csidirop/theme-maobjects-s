@@ -12,6 +12,7 @@ Paths below are relative to the theme root.
 | [view/common/resource-values-list.phtml](view/common/resource-values-list.phtml) | Standard metadata output, including the fallback. |
 | [view/common/resource-further-information.phtml](view/common/resource-further-information.phtml) | Additional metadata and compact collection memberships for all item classes. |
 | [view/common/resource-parent-links.phtml](view/common/resource-parent-links.phtml) | Parent navigation beneath the item class badge. |
+| [view/common/metadata-search-filters.phtml](view/common/metadata-search-filters.phtml) | Onheyb field-name overrides; delegates value resolution and rendering to the shared search-filter template. |
 | [helper/MetadataBrowseValue.php](helper/MetadataBrowseValue.php) | Selected metadata browse links and exact shelfmark links, shared by Work and witness renderers. |
 | [view/common/holdings-fields.phtml](view/common/holdings-fields.phtml) | Holdings rows paired by editorial order; multiline shelfmarks remain in a single cell. |
 | [view/common/resource-page-block-layout/linked-resources.phtml](view/common/resource-page-block-layout/linked-resources.phtml) | Hides the generic incoming-links block for the five custom item classes. |
@@ -86,6 +87,15 @@ saved metadata. Checks on 2026-12-10 found this in item 7's `creatorYiddish`,
 and item 163's `publisherYiddish`; these require editorial cleanup rather than
 a different query operator.
 
+Item browse uses `common/metadata-search-filters` only to give supported
+fields role-specific names for positive exact/resource filters, preserving
+AND/OR prefixes. It passes a `filterLabels` map keyed by Omeka's native filter
+labels to `common/search-filters`. Other properties and operators keep their
+native names. The shared template from master resolves readable values for
+all properties and renders the compact context; do not duplicate that logic
+here. Its public-metadata scope, fallback behavior, and query preservation
+remain unchanged. See the [configuration guide](docs/configuration.md#search-context-and-filter-removal) for details.
+
 ## Feature browse links
 
 The helper links only `boolean` values for catchwords, illustrations, initials /
@@ -97,7 +107,11 @@ their existing renderer.
 DataTypeRdf stores booleans as `1` / `0`, but Omeka ignores an exact `0` query.
 Each feature link therefore combines **has data type boolean** with **is exactly
 1** (Yes) or **is not exactly 1** (No). Missing metadata and descriptive notes do
-not count as No.
+not count as No. The metadata search-filter wrapper recognizes this two-row
+query and renders one Yes/No filter. Its × removes both conditions through
+`SearchFilterRemoveLinks`' optional property groups, preserving other filters
+and restarting pagination. Extended or edited property queries keep their
+explicit native conditions; queries themselves are never rewritten.
 
 ## Shelfmark search decision 2026-12-10
 

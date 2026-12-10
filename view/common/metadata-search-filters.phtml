@@ -1,0 +1,90 @@
+<?php
+/**
+ * Name the Onheyb browse fields by their role. The shared filter template owns
+ * value resolution, escaping, and presentation; the native query stays intact.
+ */
+$translate = $this->plugin('translate');
+$fieldLabels = [
+    'yido:institution' => $translate('Holding institution'),
+    'yido:place' => $translate('Holding place'),
+    'yido:placeOfPublication' => $translate('Publication place'),
+    'yido:placeOfCreation' => $translate('Creation place'),
+    'yido:publisher' => $translate('Printer/publisher'),
+    'yido:publisherYiddish' => $translate('Printer/publisher (Yiddish)'),
+    'yido:compiler' => $translate('Compiler'),
+    'yido:compilerYiddish' => $translate('Compiler (Yiddish)'),
+    'yido:redactor' => $translate('Editor'),
+    'yido:redactorYiddish' => $translate('Editor (Yiddish)'),
+    'dcterms:creator' => $translate('Creator'),
+    'yido:creator' => $translate('Creator'),
+    'yido:creatorYiddish' => $translate('Creator (Yiddish)'),
+    'yido:author' => $translate('Author'),
+    'yido:authorYiddish' => $translate('Author (Yiddish)'),
+];
+$filterLabels = [];
+foreach ((array) $this->params()->fromQuery('property', []) as $row) {
+    // Other operators retain their wording so their meaning stays explicit.
+    if (!is_array($row) || !in_array($row['type'] ?? null, ['eq', 'res'], true)
+        || !is_scalar($row['property'] ?? null) || !is_scalar($row['text'] ?? null)
+    ) {
+        continue;
+    }
+    $propertyQuery = is_numeric($row['property']) ? ['id' => $row['property']] : ['term' => $row['property']];
+    $property = $this->api()->searchOne('properties', $propertyQuery)->getContent();
+    if (!$property || !isset($fieldLabels[$property->term()])) {
+        continue;
+    }
+    $operator = $translate('eq' === $row['type'] ? 'is exactly' : 'is resource with ID');
+    foreach (['', $translate('AND') . ' ', $translate('OR') . ' '] as $prefix) {
+        $key = $prefix . $translate($property->label()) . ' ' . $operator;
+        $filterLabels[$key] = $prefix . $fieldLabels[$property->term()];
+    }
+}
+
+// Feature links contain exactly one boolean type guard and one state condition.
+// Collapse only this known pair; manually edited/extended property queries keep
+// Omeka's explicit conditions. Other filters, sorting, and query values survive.
+$query = $this->params()->fromQuery();
+$rows = (array) ($query['property'] ?? []);
+$keys = array_keys($rows);
+$typeRow = $rows[$keys[0] ?? ''] ?? [];
+$stateRow = $rows[$keys[1] ?? ''] ?? [];
+$featureLabels = [
+    'yido:catchwords' => $translate('Catchwords'),
+    'yido:illustrations' => $translate('Illustrations'),
+    'yido:capitalLetters' => $translate('Initials / capital letters'),
+    'yido:glosses' => $translate('Glosses'),
+    'yido:marginalia' => $translate('Marginalia'),
+    'yido:rubrications' => $translate('Rubrications'),
+];
+$filterValueLabels = [];
+$removeLinks = null;
+if (count($rows) === 2 && is_array($typeRow) && is_array($stateRow)
+    && ($typeRow['type'] ?? null) === 'dt' && ($typeRow['text'] ?? null) === 'boolean'
+    && is_scalar($typeRow['property'] ?? null) && is_scalar($stateRow['property'] ?? null)
+    && (string) $typeRow['property'] === (string) $stateRow['property']
+    && in_array($stateRow['type'] ?? null, ['eq', 'neq'], true)
+    && is_scalar($stateRow['text'] ?? null) && (string) $stateRow['text'] === '1' && ($stateRow['joiner'] ?? 'and') === 'and'
+) {
+    $propertyQuery = is_numeric($typeRow['property']) ? ['id' => $typeRow['property']] : ['term' => $typeRow['property']];
+    $property = $this->api()->searchOne('properties', $propertyQuery)->getContent();
+    if ($property && isset($featureLabels[$property->term()])) {
+        $nativeLabel = $translate($property->label());
+        $typeLabel = $nativeLabel . ' ' . $translate('has data type');
+        $stateLabel = $translate('AND') . ' ' . $nativeLabel . ' '
+            . $translate($stateRow['type'] === 'eq' ? 'is exactly' : 'is not exactly');
+        if (isset($filters[$typeLabel], $filters[$stateLabel])) {
+            $removeLinks = $this->SearchFilterRemoveLinks($query, $filters, [$keys[1] => $keys]);
+            unset($filters[$typeLabel]);
+            $filterLabels[$stateLabel] = $featureLabels[$property->term()];
+            $filterValueLabels[$stateLabel]['1'] = $translate($stateRow['type'] === 'eq' ? 'Yes' : 'No');
+        }
+    }
+}
+
+echo $this->partial('common/search-filters', [
+    'filters' => $filters,
+    'filterLabels' => $filterLabels,
+    'filterValueLabels' => $filterValueLabels,
+    'removeLinks' => $removeLinks,
+]);
