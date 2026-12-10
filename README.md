@@ -83,6 +83,19 @@ Legacy Classic lists containing HTML line breaks and encoded quotes are accepted
 
 Items, item sets, Hierarchy item results, and browse-preview blocks share card and thumbnail styling. Grid cards reflow with the available width. Lists use alternating backgrounds with thumbnails beside titles and descriptions; missing thumbnails leave readable text without an empty image slot. Preview component choices and locale filtering are preserved.
 
+Filtered item and item-set browse pages use **Search results** as their heading;
+ordinary browsing keeps **Items** or **Item sets**, and item-set pages retain
+the collection heading. Sorting, pagination, and layout choices do not turn an
+ordinary browse page into a search. Long filter values wrap on narrow screens.
+A single page shows only the result count
+(for example **13 results**); multiple pages retain navigation and the result range.
+
+Titles have stronger emphasis. **Show resource class labels in browse results**
+(in **Browse and resource pages**) adds a small resource-class label above each
+title. It is enabled by default and applies to lists, grids, Hierarchy results,
+and browse previews that show headings. Labels use the vocabulary's class name;
+records without a class omit the label.
+
 The grid/list switch uses stable values independently of translated button labels. In toggle mode, ordinary browse pages also support switching without JavaScript through a GET form. With JavaScript, focus stays on the selected button, its pressed state is announced, and both pagination controls and the sorting form retain the choice and existing filters. Item sets now expose the native sort form for ID, title, creation date, and modification date. Preview switches affect only their own block and are hidden when JavaScript is unavailable.
 
 ### Metadata output

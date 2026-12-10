@@ -1,0 +1,47 @@
+<?php
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+?>
+<?php if ($pageCount < 2): ?>
+<div class="pagination">
+    <span class="row-count"><?php echo $escape(sprintf($this->translatePlural('%s result', '%s results', $totalCount), $totalCount)); ?></span>
+</div>
+<?php else: ?>
+<?php
+// Preserve Omeka's handling of default sorts and hidden query inputs.
+$removeQueries = ['page', 'sort_by_default', 'sort_order_default'];
+if (isset($query['sort_by_default'])) {
+    $removeQueries[] = 'sort_by';
+}
+if (isset($query['sort_order_default'])) {
+    $removeQueries[] = 'sort_order';
+}
+?>
+<nav class="pagination" aria-label="<?php echo $escape($translate('Pagination')); ?>">
+    <form method="GET" action="">
+        <?php echo $this->queryToHiddenInputs($removeQueries); ?>
+        <input type="text" name="page" class="page-input-top" value="<?php echo $currentPage; ?>" size="4" aria-label="<?php echo $escape($translate('Page')); ?>">
+        <span class="page-count"><?php echo $escape(sprintf($translate('of %s'), $pageCount)); ?></span>
+    </form>
+
+    <div class="pagination-buttons">
+    <?php if ($currentPage != 1): ?>
+    <?php echo $this->hyperlink('', $previousPageUrl, ['class' => 'previous o-icon-prev button', 'title' => $translate('Previous'), 'aria-label' => $translate('Previous')]); ?>
+    <?php else: ?>
+    <span class="previous o-icon-prev button inactive" aria-hidden="true"></span>
+    <?php endif; ?>
+
+    <?php if ($currentPage < $pageCount): ?>
+    <?php echo $this->hyperlink('', $nextPageUrl, ['class' => 'next o-icon-next button', 'title' => $translate('Next'), 'aria-label' => $translate('Next')]); ?>
+    <?php else: ?>
+    <span class="next o-icon-next button inactive" aria-hidden="true"></span>
+    <?php endif; ?>
+    </div>
+
+    <?php
+    $from = $offset + 1;
+    $to = ($currentPage < $pageCount) ? $offset + $perPage : $totalCount;
+    ?>
+    <span class="row-count"><?php echo $escape(sprintf($translate('%1$s–%2$s of %3$s'), $from, $to, $totalCount)); ?></span>
+</nav>
+<?php endif; ?>

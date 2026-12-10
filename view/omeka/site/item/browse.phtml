@@ -11,6 +11,10 @@ if (isset($itemSet)) {
 }
 $this->htmlElement('body')->appendAttribute('class', 'item resource browse');
 
+// Native filter output identifies searches without treating sorting, paging,
+// or the selected layout as search criteria. Render it only once.
+$searchFilters = trim((string) $this->searchFilters());
+
 $query = $this->params()->fromQuery();
 ?>
 <?php if (isset($itemSet)): ?>
@@ -24,10 +28,10 @@ $query = $this->params()->fromQuery();
     <?php echo $this->partial('common/metadata-formats', ['resources' => $itemSet]); ?>
     <?php echo $this->pageTitle($translate('Items'), 3); ?>
 <?php else: ?>
-    <?php echo $this->pageTitle($translate('Items'), 2); ?>
+    <?php echo $this->pageTitle($translate($searchFilters !== '' ? 'Search results' : 'Items'), 2); ?>
 <?php endif; ?>
 
-<?php echo $this->searchFilters(); ?>
+<?php echo $searchFilters; ?>
 
 <?php
 $browseLayout = $this->plugin('BrowseLayout');

@@ -12,6 +12,10 @@ if ($showThumbnail) {
     }
 }
 if ($showHeading) {
+    $resourceClass = $resource->resourceClass();
+    if ($resourceClass && $this->themeSetting('browse_class_labels', true)) {
+        $linkContent .= '<span class="resource-type-label">' . $escape($this->translate($resourceClass->label())) . '</span>';
+    }
     $linkContent .= '<span class="resource-name">' . $escape($heading) . '</span>';
 }
 ?>

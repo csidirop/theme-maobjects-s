@@ -983,6 +983,12 @@ body > .uma-footer {
 }
 
 // BROWSE RESULTS: shared by items, item sets, Hierarchy, and page previews.
+// Account for the native filter's horizontal margins when wrapping long URIs.
+body.browse .search-filters .filter {
+    max-width: calc(100% - 1em);
+    overflow-wrap: anywhere;
+}
+
 .browse-results {
     min-width: 0;
 
@@ -1115,9 +1121,24 @@ body > .uma-footer {
             }
         }
 
+        .resource-type-label {
+            display: inline-block;
+            max-width: 100%;
+            margin-bottom: .5rem;
+            padding: .125rem .5rem;
+            border: 1px solid $uni-blau-hell;
+            border-radius: .25rem;
+            background: rgba(white, .75);
+            font-size: .75rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
         .resource-name {
             display: block;
             margin: 0;
+            font-weight: 600;
+            line-height: 1.4;
             text-decoration: underline solid #d1d7df .1875rem;
             text-decoration-skip-ink: none;
         }
