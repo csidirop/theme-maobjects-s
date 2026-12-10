@@ -1244,10 +1244,38 @@ body.browse .metadata-search-context {
         font-size: .875rem;
     }
 
+    .filter-term {
+        display: inline-flex;
+        align-items: baseline;
+        gap: .25rem;
+        min-width: 0;
+        max-width: 100%;
+    }
+
     .filter-value {
+        min-width: 0;
         max-width: 100%;
         font-weight: 600;
         white-space: pre-line;
+    }
+
+    .filter-remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: .25rem;
+        color: #596878;
+        font-size: 1.125rem;
+        line-height: 1;
+        text-decoration: none;
+
+        &:hover {
+            background: #f0f7fc;
+            color: $uni-blau;
+        }
     }
 }
 

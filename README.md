@@ -96,7 +96,12 @@ titles retain their numeric ID. Missing labels fall back to the original value;
 literal values and other operators keep their native presentation. Label lookups
 are independent of pagination and the other active filters. Authority URLs are
 never fetched, and search, sorting, pagination, and Advanced search keep the
-original query.
+original query. Each native filter value has an accessible × link to remove
+that condition. Other filters, sorting, page size, layout, and collection scope
+are retained; pagination restarts at page one. Repeated property conditions and
+class/template/item-set selections can be removed individually. Filters added
+by modules keep their native display; unrecognized filter types have no remove
+link.
 A single page shows only the result count
 (for example **13 results**); multiple pages retain navigation and the result range.
 

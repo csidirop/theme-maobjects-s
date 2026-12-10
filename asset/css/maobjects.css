@@ -1138,10 +1138,35 @@ input[type=reset][aria-disabled=true] {
     color: #596878;
     font-size: 0.875rem;
   }
+  body.browse .metadata-search-context .filter-term {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+  }
   body.browse .metadata-search-context .filter-value {
+    min-width: 0;
     max-width: 100%;
     font-weight: 600;
     white-space: pre-line;
+  }
+  body.browse .metadata-search-context .filter-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.25rem;
+    color: #596878;
+    font-size: 1.125rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+  body.browse .metadata-search-context .filter-remove:hover {
+    background: #f0f7fc;
+    color: #00325d;
   }
 }
 @media screen {
