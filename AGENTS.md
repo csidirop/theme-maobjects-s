@@ -2,17 +2,35 @@
 
 These instructions apply to this theme repository and all its subdirectories.
 
+One derived theme is the Onheyb theme on its own brach. It has its own customizations and some specialized styling which dont fit the main MAObjects S theme.
+
 ## Project context
 
 MAObjects S is the University Library Mannheim's Omeka S theme, derived from
 Center Row. It runs inside an Omeka S installation; it is not a standalone PHP
 application. `config/theme.ini` declares compatibility with Omeka S `^4.0.0`.
-The README, Composer metadata, npm metadata, and JavaScript namespace still
-contain upstream Center Row names. Preserve those names unless the task calls
-for changing them.
+The README identifies the theme as MAObjects S. Composer metadata, npm metadata,
+and the JavaScript namespace still contain upstream Center Row names. Preserve
+those internal names unless the task calls for changing them.
+
+## Reference themes
+
+- [MAObjects for Omeka Classic](https://github.com/UB-Mannheim/theme-maobjects):
+  reference for Mannheim branding, header/footer patterns, and the general
+  collection and exhibition presentation.
+- [MAObjects Nikephoros for Omeka Classic](https://github.com/UB-Mannheim/theme-maobjects-nikephoros):
+  related project variant; consult it for additional design and interaction
+  patterns when relevant to the task.
+
+Both references target Omeka Classic. Adapt their visual and interaction
+patterns to Omeka S helpers, settings, and resource-page blocks; Classic
+PHP templates, plugin integrations, and configuration keys are not directly
+interchangeable with their Omeka S counterparts.
 
 ## Repository map
 
+- `README.md`: concise theme overview and setup.
+- `docs/configuration.md`: detailed settings, search behavior, fonts, and stylesheets.
 - `config/theme.ini`: theme metadata, administrator settings, and default resource
   page regions and blocks.
 - `view/layout/layout.phtml`: shared page layout and asset loading.
