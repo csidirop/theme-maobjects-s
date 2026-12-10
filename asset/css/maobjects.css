@@ -315,10 +315,198 @@ input[type=reset][aria-disabled=true] {
     gap: 0.5rem;
   }
 
+  #advanced-search {
+    min-width: 0;
+    padding: 0;
+  }
+  #advanced-search .field {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1.5rem;
+    margin: 0;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #d7dce7;
+  }
+  #advanced-search .field .field-meta,
+#advanced-search .multi-value .field-meta {
+    width: auto;
+    padding: 0;
+    text-align: left;
+  }
+  #advanced-search .field-meta label,
+#advanced-search .field-meta .label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  #advanced-search .field-description {
+    margin: 0.5rem 0 0;
+    color: #596878;
+    line-height: 1.5;
+  }
+  #advanced-search .field .inputs {
+    width: auto;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  #advanced-search input[type=text],
+#advanced-search select {
+    width: 100%;
+    min-width: 0;
+    height: 2.5rem;
+  }
+  #advanced-search .inputs > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #advanced-search .inputs > .value {
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  #advanced-search .inputs > .value > select {
+    flex: 1 1 12rem;
+    width: 0;
+  }
+  #advanced-search #sort_field .inputs select {
+    flex: 1 1 12rem;
+    width: auto;
+  }
+  #advanced-search #item-sets .value {
+    flex-wrap: wrap;
+  }
+  #advanced-search #item-sets .value .item-set-select-type {
+    flex: 0 0 7rem;
+  }
+  #advanced-search .add-value,
+#advanced-search .remove-value {
+    position: static;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid #6f89a4;
+    background: white;
+    color: #00325d;
+    font-size: 1rem;
+  }
+  #advanced-search .add-value:hover,
+#advanced-search .remove-value:hover {
+    border-color: #00325d;
+    background: #f0f7fc;
+  }
+  #advanced-search .add-value {
+    display: flex;
+    margin-top: 0.75rem;
+  }
+  #advanced-search .remove-value:before {
+    position: static;
+    line-height: 1;
+  }
+  #advanced-search #property-queries .value {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.5rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: #f0f7fc;
+  }
+  #advanced-search #property-queries .value .joiner {
+    grid-column: 1/-1;
+    justify-self: start;
+    width: auto;
+  }
+  #advanced-search #property-queries .value .query-property {
+    grid-column: 1;
+    width: 100%;
+  }
+  #advanced-search #property-queries .value .query-type {
+    grid-column: 2/-1;
+    width: 100%;
+  }
+  #advanced-search #property-queries .value .query-text,
+#advanced-search #property-queries .value .query-text-data-type {
+    grid-column: 1/3;
+    width: 100%;
+  }
+  #advanced-search #property-queries .value .remove-value {
+    grid-column: 3;
+  }
+  #advanced-search #property-queries .value:only-child .query-text, #advanced-search #property-queries .value:only-child .query-text-data-type {
+    grid-column: 1/-1;
+  }
+  #advanced-search .numeric-date-inputs,
+#advanced-search .numeric-time-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #advanced-search .numeric-date-inputs input[type=number],
+#advanced-search .numeric-date-inputs select,
+#advanced-search .numeric-time-inputs input[type=number],
+#advanced-search .numeric-time-inputs select {
+    flex: 1 1 7rem;
+    width: 0;
+  }
+  #advanced-search .numeric-time-inputs {
+    margin-top: 0.5rem;
+  }
+  #advanced-search .inputs label.numeric-toggle-time {
+    width: auto;
+    margin: 0;
+  }
+  #advanced-search #page-actions {
+    margin: 1.25rem 0 0 13.5rem;
+  }
+  #advanced-search [type=submit] {
+    min-width: 8rem;
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    font-size: 1rem;
+  }
+}
+@media screen and (max-width: 800px) {
+  #advanced-search .field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  #advanced-search .field-meta .add-value {
+    display: inline-flex;
+    margin: 0 0 0 0.5rem;
+    vertical-align: middle;
+  }
+  #advanced-search #page-actions {
+    margin-left: 0;
+  }
+}
+@media screen and (max-width: 540px) {
+  #advanced-search #property-queries .value {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+    padding: 0.75rem;
+  }
+  #advanced-search #property-queries .value .query-property,
+#advanced-search #property-queries .value .query-type {
+    grid-column: 1/-1;
+  }
+  #advanced-search #property-queries .value .query-text,
+#advanced-search #property-queries .value .query-text-data-type {
+    grid-column: 1;
+  }
+  #advanced-search #property-queries .value .remove-value {
+    grid-column: 2;
+  }
+  #advanced-search #property-queries .value:only-child .query-text, #advanced-search #property-queries .value:only-child .query-text-data-type {
+    grid-column: 1/-1;
+  }
+}
+@media screen {
   .lg-outer :focus-visible {
     outline-color: white;
   }
-
+}
+@media screen {
   .site-header {
     display: block;
     padding: 1.5rem 0;

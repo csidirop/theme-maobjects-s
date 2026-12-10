@@ -110,6 +110,16 @@ records without a class omit the label.
 
 The grid/list switch uses stable values independently of translated button labels. In toggle mode, ordinary browse pages also support switching without JavaScript through a GET form. With JavaScript, focus stays on the selected button, its pressed state is announced, and both pagination controls and the sorting form retain the choice and existing filters. Item sets now expose the native sort form for ID, title, creation date, and modification date. Preview switches affect only their own block and are hidden when JavaScript is unavailable.
 
+### Advanced search
+
+Advanced-search forms use aligned, left-labelled sections and separate property
+conditions into lightly shaded rows. Controls wrap on narrow screens, including
+AND/OR conditions, item-set choices, and NumericDataTypes date/time controls when
+that module is installed. Add/remove buttons are secondary to the Search action.
+The theme styles the native form without replacing its templates or JavaScript;
+field options, saved query values, module fields, and submission behavior remain
+controlled by Omeka and the installed modules.
+
 ### Metadata output
 
 The [native Omeka S API](https://omeka.org/s/docs/developer/api/rest_api/) supports JSON-LD. Omeka S 4.1+ also supports RDF/XML, Turtle, N3, and N-Triples; the theme only offers those extra formats on supported versions. These links use public API access and require no export module.
