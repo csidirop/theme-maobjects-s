@@ -10,7 +10,8 @@ use Laminas\View\Helper\AbstractHelper;
  */
 class SearchFilterRemoveLinks extends AbstractHelper
 {
-    public function __invoke(array $query, array $filters)
+    // Optional propertyGroups maps a displayed row to all conditions removed with it.
+    public function __invoke(array $query, array $filters, array $propertyGroups = [])
     {
         $view = $this->getView();
         $links = [];
@@ -88,7 +89,7 @@ class SearchFilterRemoveLinks extends AbstractHelper
                 $label = $view->translate(($row['joiner'] ?? null) === 'or' ? 'OR' : 'AND') . ' ' . $label;
             }
             if (isset($filters[$label])) {
-                $links[$label][] = $this->removeUrl($query, 'property', $index);
+                $links[$label][] = $this->removeUrl($query, 'property', $propertyGroups[$index] ?? $index);
             }
         }
         return $links;
@@ -104,7 +105,10 @@ class SearchFilterRemoveLinks extends AbstractHelper
         if ($index === null) {
             unset($query[$key]);
         } else {
-            unset($query[$key][$index]);
+            // A displayed feature can represent two native property conditions.
+            foreach ((array) $index as $entry) {
+                unset($query[$key][$entry]);
+            }
             if (!$query[$key]) {
                 unset($query[$key]);
             } elseif ($key === 'property') {

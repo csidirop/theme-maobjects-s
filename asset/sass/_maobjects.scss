@@ -2074,6 +2074,15 @@ a.resource-class-badge {
     width: 1.6rem;
 }
 
+.metadata-feature-link {
+    &,
+    &:hover,
+    &:focus {
+        text-decoration: none;
+        outline: none;
+    }
+}
+
 .work-boolean-true {
     background: #e3f3e9;
     color: #176a36;

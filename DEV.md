@@ -86,6 +86,19 @@ saved metadata. Checks on 2026-12-10 found this in item 7's `creatorYiddish`,
 and item 163's `publisherYiddish`; these require editorial cleanup rather than
 a different query operator.
 
+## Feature browse links
+
+The helper links only `boolean` values for catchwords, illustrations, initials /
+capital letters, glosses, marginalia, and rubrications. It keeps the existing
+checkmark/cross and adds a translated accessible search description. Descriptive
+Marginalia and Special features remain text; other boolean properties retain
+their existing renderer.
+
+DataTypeRdf stores booleans as `1` / `0`, but Omeka ignores an exact `0` query.
+Each feature link therefore combines **has data type boolean** with **is exactly
+1** (Yes) or **is not exactly 1** (No). Missing metadata and descriptive notes do
+not count as No.
+
 ## Shelfmark search decision 2026-12-10
 
 The agreed first step is a theme-only implementation using Omeka's native

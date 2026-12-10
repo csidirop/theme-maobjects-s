@@ -188,6 +188,14 @@ These are **site settings**, rather than theme settings:
 - Native exact search trims query input. Leading whitespace or trailing
   newlines in saved names can prevent a match; the theme does not clean metadata.
 
+### Features
+
+- Yes/no values for Catchwords, Illustrations, Initials / capital letters,
+  Glosses, Marginalia, and Rubrications link to matching items.
+- The checkmark/cross display and accessible search labels remain. Feature
+  links have no hover underline or focus outline.
+- No matches explicitly recorded false values; missing metadata and descriptive
+  notes are excluded. Special features and descriptive Marginalia remain text.
 ### Holdings and access
 
 - Work, Manuscript, and Printed Book pages show `yido:institution`, `yido:place`,

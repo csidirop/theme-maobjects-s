@@ -1911,6 +1911,12 @@ input[type=reset][aria-disabled=true] {
   }
 }
 @media screen {
+  .metadata-feature-link, .metadata-feature-link:hover, .metadata-feature-link:focus {
+    text-decoration: none;
+    outline: none;
+  }
+}
+@media screen {
   .work-boolean-true {
     background: #e3f3e9;
     color: #176a36;

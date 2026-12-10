@@ -31,6 +31,17 @@ class MetadataBrowseValue extends AbstractHelper
         'yido:authorYiddish' => 'metadata-author-link',
     ];
 
+    // Only actual boolean values are linked. The same property may contain
+    // descriptive notes, especially Marginalia; those keep their normal display.
+    private const BOOLEAN_FEATURES = [
+        'yido:catchwords',
+        'yido:illustrations',
+        'yido:capitalLetters',
+        'yido:glosses',
+        'yido:marginalia',
+        'yido:rubrications',
+    ];
+
     /**
      * A paired holdings row supplies $holdingInstitution. Without that context,
      * shelfmarks can use a sole institution on the resource as a fallback.
@@ -40,6 +51,9 @@ class MetadataBrowseValue extends AbstractHelper
     public function __invoke($value, $holdingInstitution = null)
     {
         $term = $value->property()->term();
+        if ('boolean' === $value->type() && in_array($term, self::BOOLEAN_FEATURES, true)) {
+            return $this->renderBooleanFeature($value);
+        }
         if ('yido:callNumber' === $term && 'literal' === $value->type()) {
             return $this->renderShelfmarks($value, $holdingInstitution);
         }
@@ -47,6 +61,39 @@ class MetadataBrowseValue extends AbstractHelper
             return $this->renderAuthorityValue($value, self::BROWSE_PROPERTIES[$term]);
         }
         return null;
+    }
+
+    /**
+     * Keep the existing yes/no icon while searching recorded boolean features.
+     * Omeka ignores an exact "0" query. Requiring the boolean type and excluding
+     * "1" finds recorded false values without including missing data or notes.
+     * The two native conditions are presented as one removable feature filter.
+     */
+    private function renderBooleanFeature($value)
+    {
+        $view = $this->getView();
+        $escape = $view->plugin('escapeHtml');
+        $isTrue = in_array(strtolower(trim((string) $value->value())), ['1', 'true'], true);
+        $label = $view->translate($isTrue ? 'Yes' : 'No');
+        $query = ['property' => [
+            ['property' => $value->property()->id(), 'type' => 'dt', 'text' => 'boolean'],
+            ['property' => $value->property()->id(), 'type' => $isTrue ? 'eq' : 'neq', 'text' => '1', 'joiner' => 'and'],
+        ]];
+        $url = $view->url('site/resource', [
+            'controller' => 'item',
+            'action' => 'browse',
+        ], ['query' => $query], true);
+        $description = sprintf(
+            $view->translate('Find items where %1$s is %2$s'),
+            $view->translate($value->property()->label()),
+            $label
+        );
+        return sprintf(
+            '<a class="metadata-feature-link work-boolean work-boolean-%s" href="%s" aria-label="%s" title="%s"><span aria-hidden="true">%s</span><span class="sr-only">%s</span></a>',
+            $isTrue ? 'true' : 'false',
+            $escape($url), $escape($description), $escape($description),
+            $isTrue ? '&#10003;' : '&#10005;', $escape($label)
+        );
     }
 
     /**
