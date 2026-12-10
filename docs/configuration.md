@@ -171,11 +171,31 @@ These are **site settings**, rather than theme settings:
   and `yido:callNumber` as a table when all three have the same nonzero value count.
 - Values are paired by their saved order. Editors must keep the institution,
   place, and shelfmark entries aligned; equal counts cannot verify the pairing.
-- Enter multiple shelfmarks for one institution in a single value, for example
-  `M 8; R 10`.
+- Enter multiple shelfmarks for one institution in one value, with one shelfmark
+  per line: `M 8`, then a newline, then `R 10`. Unix and Windows line endings
+  are supported. Each line stays in the same cell; it does not create a new row.
 - Missing properties or unequal counts retain separate metadata lists. Digital
   copies and collection context remain separate.
 - On narrow screens, each holding stacks its institution above place and shelfmarks.
+- Institution and place names link to matching items in the current site using
+  the saved authority URI, linked resource ID, or literal name. An adjacent arrow
+  opens an HTTP(S) authority record. Different authority IDs stay distinct even
+  when their labels are similar.
+- Links and shelfmark line breaks also work in the separate-list fallback;
+  saved values and annotations are preserved.
+- Shelfmarks use native **is exactly** search for the complete saved field plus
+  an institution filter. No additional module is required. Multiline shelfmarks
+  form one link searching the whole field; native visibility, sorting, and
+  pagination apply.
+- Database comparison rules determine matches. No normalization or per-line
+  comparison is added; different multiline groupings can miss a match. Omeka
+  trims search input, so saved trailing newlines may also require editorial cleanup.
+- Institution and shelfmark filters apply independently to the result item;
+  they do not prove that the two values belong to the same holdings row.
+- Ambiguously assigned shelfmarks remain plain text until metadata is corrected.
+  A sole institution is unambiguous even in the separate-list fallback.
+- Exact shelfmarks such as `Opp. 8° 1103(19)` do not match `(20)`. See the
+  [data audit and deferred volume proposal](../DEV.md#shelfmark-search-decision-2026-12-10).
 
 ## Fonts and stylesheets
 

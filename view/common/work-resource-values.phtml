@@ -47,8 +47,12 @@ $isRtlTerm = static function ($term) {
 
 // Render the value with Omeka's data-type renderer wherever possible. Boolean and resource values need small theme-specific adaptations:
 // accessible state icons for the former and site-context links for the latter.
-$renderValue = function ($value, $rtl = false, $includeAnnotations = false) use ($escape, $translate, $lang, $showValueAnnotations) {
-    if ('boolean' === $value->type()) {
+$renderValue = function ($value, $rtl = false, $includeAnnotations = null, $holdingInstitution = null) use ($escape, $translate, $lang, $showValueAnnotations) {
+    $includeAnnotations = $includeAnnotations ?? false;
+    $holdingsHtml = $this->HoldingsValue($value, $holdingInstitution);
+    if ($holdingsHtml !== null) {
+        $html = $holdingsHtml;
+    } elseif ('boolean' === $value->type()) {
         $isTrue = in_array(strtolower(trim((string) $value->value())), ['1', 'true'], true);
         $label = $translate($isTrue ? 'Yes' : 'No');
         $html = sprintf(

@@ -55,7 +55,7 @@ for ($index = 0; $index < $counts['yido:institution']; ++$index) {
                     <?php foreach ($row as $term => $value): ?>
                     <td role="cell">
                         <span class="holdings-cell-label" aria-hidden="true"><?php echo $escape($fields[$term]); ?></span>
-                        <?php echo $value ? $renderValue($value) : '&mdash;'; ?>
+                        <?php echo $value ? $renderValue($value, false, null, $row['yido:institution']) : '&mdash;'; ?>
                     </td>
                     <?php endforeach; ?>
                 </tr>

@@ -12,6 +12,8 @@ Paths below are relative to the theme root.
 | [view/common/resource-values-list.phtml](view/common/resource-values-list.phtml) | Standard metadata output, including the fallback. |
 | [view/common/resource-further-information.phtml](view/common/resource-further-information.phtml) | Additional metadata and compact collection memberships for all item classes. |
 | [view/common/resource-parent-links.phtml](view/common/resource-parent-links.phtml) | Parent navigation beneath the item class badge. |
+| [helper/HoldingsValue.php](helper/HoldingsValue.php) | Institution/place links and exact shelfmark links, shared by Work and witness renderers. |
+| [view/common/holdings-fields.phtml](view/common/holdings-fields.phtml) | Holdings rows paired by editorial order; multiline shelfmarks remain in a single cell. |
 | [view/common/resource-page-block-layout/linked-resources.phtml](view/common/resource-page-block-layout/linked-resources.phtml) | Hides the generic incoming-links block for the five custom item classes. |
 | [view/omeka/site/item/show.phtml](view/omeka/site/item/show.phtml) | Main item title, Yiddish title, and resource-class badge. |
 | [asset/sass/_maobjects.scss](asset/sass/_maobjects.scss) | Custom styling, including mobile rules. |
@@ -52,3 +54,73 @@ The generic **Linked resources** block is hidden for Work, Manuscript, Printed B
 Yiddish titles appear directly below the main item title, with right-to-left text direction. Work pages use `yido:workTitleHebrew`; Manuscripts, Printed Books, and their Single Works use `yido:shortTitleYiddish`. Empty titles are omitted; alternative Yiddish titles stay in **Titles and Content**.
 
 All item classes show collection memberships under **Further information** at the end of their metadata. The section appears when either additional metadata or a meaningful collection membership exists. Technical sets matching the item's class, and the Works / Printed Books browse sets used by the class badge, are omitted. Collection titles respect locale filtering and the site setting to exclude resources outside the site. Removing the Item sets block from the resource-page configuration hides memberships; if Values is removed instead, Omeka's standalone Item sets block remains available. Genizah and other contextual relationships keep their existing placement.
+
+## Shelfmark search decision 2026-12-10
+
+The agreed first step is a theme-only implementation using Omeka's native
+property search: **Shelfmark is exactly** AND **Institution is exactly** (or the
+institution's linked resource ID). The implementation and all deployment scope
+stay in the theme; no custom module or Docker integration is required.
+
+Each complete saved shelfmark field gets one link. Newline-separated values
+remain displayed on separate lines but are searched together as one field.
+Native visibility, sorting, pagination and search-filter labels apply. A unique
+field can return only its own entry, subject to native comparison semantics.
+
+### Accepted native-search limits
+
+- Whole fields are compared, not individual shelfmark lines. Different grouping
+  or ordering of multiline values can prevent a match.
+- Omeka trims search input. A trailing newline saved in the data can therefore
+  prevent the source record itself from matching. The known Munich example
+  below needs editorial cleanup; the theme does not modify saved metadata.
+- Database collation determines case and whitespace comparison. The theme does
+  not add normalization or guarantee byte-exact comparison.
+- The institution and shelfmark conditions apply independently to the result
+  item. They cannot enforce that both belong to the same holdings row.
+- Links are emitted only where the source institution can be assigned clearly:
+  via the existing holdings table or a sole institution in the list fallback.
+
+A custom backend module was initially implemented for line-level matching and
+same-row validation. It exceeded the agreed scope and was removed. The project
+owner explicitly chose native search with the above limitations. Do not
+reintroduce backend or deployment changes without a separate scope agreement.
+
+### Data audit
+
+The local API and database contained 60 items, all public. Of these, 35 had
+57 saved shelfmark values. After trimming line-end whitespace, 55 distinct
+shelfmarks remained. Only two groups were shared between items:
+
+| Institution | Shelfmark | Item IDs |
+| --- | --- | --- |
+| Bodleian Library | `MS. Opp. add. 4° 136` | 76, 78 |
+| Bayerische Staatsbibliothek | `Res/4 L.as. 222` | 8, 9 |
+
+One Munich value has a trailing newline; a raw whole-field equality search would
+miss that pair. Both groups consist of a manuscript/printed-book record and a
+record classified as a contained single work. Four of the 35 items with
+shelfmarks (about 11%) share a full shelfmark after trimming, although native
+whole-field search can miss the uncleaned Munich value.
+
+The sample `Opp. 8° 1103` currently appears only as `(19)` on item 154.
+Likewise, `Opp. 8° 556` appears only as `(11)` on item 155 and `Opp. 8° 1114`
+only as `(2)` on item 162. Removing final numeric parenthetical suffixes as an
+exploratory check yielded no additional shared groups. This does not establish
+physical volume membership.
+
+### Deferred question: shared physical volumes
+
+The original request also covers finding different pieces of the same volume,
+for example `(19)` and `(20)` under `Opp. 8° 1103`. Exact shelfmark matching does
+not provide this relationship. A future step should explicitly record a common
+volume identifier together with the institution; value annotations were discussed
+as one option, without requiring a separately titled parent item.
+
+Do not infer volumes by removing arbitrary parentheses: current values also
+contain extent notes such as `(3 fols.)`. Different institution authority IDs
+also remain distinct until editorially reconciled. A future structured solution
+should enforce institution/shelfmark pairing within a holdings row, rather than
+their independent presence in the same item. Editorial policy and the scope of volume-level linking remain
+pending the project team's clarification. No volume field or inferred grouping
+was added in this first step.
