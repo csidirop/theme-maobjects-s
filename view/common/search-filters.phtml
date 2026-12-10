@@ -1,0 +1,79 @@
+<?php
+/**
+ * Resolve positive property identities using public metadata in the current site.
+ * Omeka still supplies the field/operator labels and uses the original query.
+ * Never dereference authority URLs or expose private metadata in this context.
+ */
+$escape = $this->plugin('escapeHtml');
+$translate = $this->plugin('translate');
+$contexts = [];
+$site = $this->currentSite();
+$rows = $site && $filters ? (array) $this->params()->fromQuery('property', []) : [];
+foreach ($rows as $row) {
+    // Only exact URI and resource searches identify a value unambiguously.
+    // Literals and other operators retain their native presentation.
+    if (!is_array($row) || !in_array($row['type'] ?? null, ['eq', 'res'], true)
+        || !is_scalar($row['property'] ?? null) || !is_scalar($row['text'] ?? null)
+    ) {
+        continue;
+    }
+    $text = (string) $row['text'];
+    if (('eq' === $row['type'] && !preg_match('~^https?://~i', $text))
+        || ('res' === $row['type'] && (!ctype_digit($text) || (int) $text < 1))
+        || (string) $row['property'] === ''
+    ) {
+        continue;
+    }
+    $propertyQuery = is_numeric($row['property']) ? ['id' => $row['property']] : ['term' => $row['property']];
+    $property = $this->api()->searchOne('properties', $propertyQuery)->getContent();
+    if (!$property) {
+        continue;
+    }
+    $label = $text;
+    // Look up this identity independently of other filters and pagination,
+    // so its label also survives a combined search with no results.
+    $item = $this->api()->searchOne('items', [
+        'site_id' => $site->id(),
+        'is_public' => true,
+        'property' => [[
+            'property' => $property->id(),
+            'type' => $row['type'],
+            'text' => $text,
+        ]],
+    ])->getContent();
+    foreach ($item ? $item->value($property->term(), ['all' => true]) : [] as $value) {
+        if (!$value->isPublic()) {
+            continue;
+        }
+        $linkedResource = $value->valueResource();
+        if ('res' === $row['type'] && $linkedResource && $linkedResource->isPublic()
+            && (string) $linkedResource->id() === $text
+        ) {
+            // Keep the ID meaningful beside the native operator wording.
+            $label = $linkedResource->displayTitle(null, $this->lang()) . ' (' . $text . ')';
+            break;
+        }
+        if ('eq' === $row['type'] && $value->uri() === $text && trim((string) $value->value()) !== '') {
+            $label = $value->value();
+            break;
+        }
+    }
+    $operator = $translate('eq' === $row['type'] ? 'is exactly' : 'is resource with ID');
+    foreach (['', $translate('AND') . ' ', $translate('OR') . ' '] as $prefix) {
+        $key = $prefix . $translate($property->label()) . ' ' . $operator;
+        $contexts[$key][$text] = $label;
+    }
+}
+?>
+<?php if (count($filters) > 0): ?>
+<div class="search-filters metadata-search-context" role="group" aria-label="<?php echo $escape($translate('Active search filters')); ?>">
+    <?php foreach ($filters as $filterLabel => $filterValues): ?>
+    <div class="filter">
+        <span class="filter-label"><?php echo $escape($filterLabel); ?></span>
+        <?php foreach ($filterValues as $filterValue): ?>
+        <span class="filter-value"><?php echo $escape($contexts[$filterLabel][$filterValue] ?? $filterValue); ?></span>
+        <?php endforeach; ?>
+    </div>
+    <?php endforeach; ?>
+</div>
+<?php endif; ?>

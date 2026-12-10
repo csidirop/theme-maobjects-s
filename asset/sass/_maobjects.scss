@@ -989,6 +989,43 @@ body.browse .search-filters .filter {
     overflow-wrap: anywhere;
 }
 
+// Active filters read as context beneath the heading, above the browse toolbar.
+body.browse .metadata-search-context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem 1.5rem;
+    margin: 0 0 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid #d7dce7;
+    text-align: left;
+
+    .filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: .125rem .375rem;
+        min-width: 0;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-size: .9375rem;
+        line-height: 1.5;
+    }
+
+    .filter-label {
+        color: #596878;
+        font-size: .875rem;
+    }
+
+    .filter-value {
+        max-width: 100%;
+        font-weight: 600;
+        white-space: pre-line;
+    }
+}
+
 .browse-results {
     min-width: 0;
 
@@ -1122,16 +1159,14 @@ body.browse .search-filters .filter {
         }
 
         .resource-type-label {
-            display: inline-block;
-            max-width: 100%;
-            margin-bottom: .5rem;
-            padding: .125rem .5rem;
-            border: 1px solid $uni-blau-hell;
-            border-radius: .25rem;
-            background: rgba(white, .75);
+            float: right;
+            max-width: 35%;
+            margin: .125rem 0 .25rem .75rem;
+            color: #596878;
             font-size: .75rem;
-            font-weight: 700;
+            font-weight: 400;
             line-height: 1.4;
+            text-align: right;
         }
 
         .resource-name {
@@ -1180,6 +1215,14 @@ body.browse .search-filters .filter {
                 border-radius: .5rem;
                 background: white;
                 font-size: .9375rem;
+            }
+
+            // Narrow cards give the title its full width beneath the label.
+            .resource-type-label {
+                float: none;
+                display: block;
+                max-width: 100%;
+                margin: 0 0 .25rem;
             }
 
             .resource-thumbnail {
@@ -1248,6 +1291,13 @@ body.browse .search-filters .filter {
                 flex: 1 1 8rem;
                 max-width: 100%;
             }
+        }
+
+        > .resource-list.list .resource-type-label {
+            float: none;
+            display: block;
+            max-width: 100%;
+            margin: 0 0 .25rem;
         }
 
         > .resource-list.list .resource-thumbnail {

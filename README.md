@@ -86,13 +86,25 @@ Items, item sets, Hierarchy item results, and browse-preview blocks share card a
 Filtered item and item-set browse pages use **Search results** as their heading;
 ordinary browsing keeps **Items** or **Item sets**, and item-set pages retain
 the collection heading. Sorting, pagination, and layout choices do not turn an
-ordinary browse page into a search. Long filter values wrap on narrow screens.
+ordinary browse page into a search. Active filters sit beneath the page heading
+as compact, left-aligned text, with muted field names and emphasized values.
+Long values and multiple filters wrap to fit the screen. The shared filter
+template preserves Omeka’s native property names, operators, and AND/OR wording.
+Exact authority-URI and linked-resource filters show readable labels from public
+metadata on public items in the current site, for any property. Linked-resource
+titles retain their numeric ID. Missing labels fall back to the original value;
+literal values and other operators keep their native presentation. Label lookups
+are independent of pagination and the other active filters. Authority URLs are
+never fetched, and search, sorting, pagination, and Advanced search keep the
+original query.
 A single page shows only the result count
 (for example **13 results**); multiple pages retain navigation and the result range.
 
 Titles have stronger emphasis. **Show resource class labels in browse results**
-(in **Browse and resource pages**) adds a small resource-class label above each
-title. It is enabled by default and applies to lists, grids, Hierarchy results,
+(in **Browse and resource pages**) adds a small, muted resource-class label at
+the upper right of each result. Narrow screens and grid cards give it its own
+line so titles retain their full width. It is enabled by default and applies
+to lists, grids, Hierarchy results,
 and browse previews that show headings. Labels use the vocabulary's class name;
 records without a class omit the label.
 
