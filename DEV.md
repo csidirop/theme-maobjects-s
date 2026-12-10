@@ -12,7 +12,7 @@ Paths below are relative to the theme root.
 | [view/common/resource-values-list.phtml](view/common/resource-values-list.phtml) | Standard metadata output, including the fallback. |
 | [view/common/resource-further-information.phtml](view/common/resource-further-information.phtml) | Additional metadata and compact collection memberships for all item classes. |
 | [view/common/resource-parent-links.phtml](view/common/resource-parent-links.phtml) | Parent navigation beneath the item class badge. |
-| [helper/HoldingsValue.php](helper/HoldingsValue.php) | Institution/place links and exact shelfmark links, shared by Work and witness renderers. |
+| [helper/MetadataBrowseValue.php](helper/MetadataBrowseValue.php) | Selected metadata browse links and exact shelfmark links, shared by Work and witness renderers. |
 | [view/common/holdings-fields.phtml](view/common/holdings-fields.phtml) | Holdings rows paired by editorial order; multiline shelfmarks remain in a single cell. |
 | [view/common/resource-page-block-layout/linked-resources.phtml](view/common/resource-page-block-layout/linked-resources.phtml) | Hides the generic incoming-links block for the five custom item classes. |
 | [view/omeka/site/item/show.phtml](view/omeka/site/item/show.phtml) | Main item title, Yiddish title, and resource-class badge. |
@@ -54,6 +54,37 @@ The generic **Linked resources** block is hidden for Work, Manuscript, Printed B
 Yiddish titles appear directly below the main item title, with right-to-left text direction. Work pages use `yido:workTitleHebrew`; Manuscripts, Printed Books, and their Single Works use `yido:shortTitleYiddish`. Empty titles are omitted; alternative Yiddish titles stay in **Titles and Content**.
 
 All item classes show collection memberships under **Further information** at the end of their metadata. The section appears when either additional metadata or a meaningful collection membership exists. Technical sets matching the item's class, and the Works / Printed Books browse sets used by the class badge, are omitted. Collection titles respect locale filtering and the site setting to exclude resources outside the site. Removing the Item sets block from the resource-page configuration hides memberships; if Values is removed instead, Omeka's standalone Item sets block remains available. Genizah and other contextual relationships keep their existing placement.
+
+## Metadata browse links
+
+`MetadataBrowseValue` is shared by the Work preview and full witness renderers.
+Its `BROWSE_PROPERTIES` allowlist covers holdings institutions/places, publication
+places, creation places, printers/publishers (`yido:publisher`), creators
+(`dcterms:creator` and `yido:creator`), authors (`yido:author`), compilers
+(`yido:compiler`), editors (`yido:redactor`), and their Yiddish fields
+(`yido:publisherYiddish`, `yido:creatorYiddish`, `yido:authorYiddish`,
+`yido:compilerYiddish`, `yido:redactorYiddish`). This covers every non-date field
+in **Creation and publication**. Each link uses native property search within
+the current site: `res` for a linked resource ID, otherwise `eq`
+for the authority URI or literal text. Searches stay within the clicked
+property; no cross-role or spelling normalization is inferred. HTTP(S)
+authority records remain accessible through a separate arrow.
+
+Adding a supported property requires an explicit allowlist entry. Returning
+`null` delegates other values to the existing renderer; the calling templates
+continue to handle language, direction, and annotations. Shelfmarks retain the
+institution context and special handling documented below. Names and their
+Yiddish variants search their own property; they are not merged across roles or
+languages. Creation/publication dates, including Jewish dates, retain their
+normal display. Other sections remain limited to the explicit allowlist. This
+feature requires no backend or deployment changes.
+
+Native exact search trims query text, so literal names with leading whitespace
+or trailing newlines can fail to match their own record. The theme preserves
+saved metadata. Checks on 2026-12-10 found this in item 7's `creatorYiddish`,
+`author`, and `authorYiddish`, item 176's `creatorYiddish`, item 12's `redactor`,
+and item 163's `publisherYiddish`; these require editorial cleanup rather than
+a different query operator.
 
 ## Shelfmark search decision 2026-12-10
 

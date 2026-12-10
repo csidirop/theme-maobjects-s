@@ -165,6 +165,29 @@ These are **site settings**, rather than theme settings:
   metadata; original files, citations, CSV/bulk exports, and Classic RSS/Atom
   endpoints are separate integrations.
 
+### Creation and publication
+
+- Publication places (`yido:placeOfPublication`), creation places
+  (`yido:placeOfCreation`), and printers/publishers (`yido:publisher`) link to
+  matching items on full witness records and Work-page transmission previews.
+- Creators (`dcterms:creator`, `yido:creator`), authors (`yido:author`),
+  compilers (`yido:compiler`), and editors (`yido:redactor`) use the same links.
+- All Yiddish name variants are linked too: `yido:publisherYiddish`,
+  `yido:creatorYiddish`, `yido:authorYiddish`, `yido:compilerYiddish`, and
+  `yido:redactorYiddish`. Links apply wherever these values are displayed in
+  witness records, Work facts, or transmission previews. Yiddish text retains
+  its language and right-to-left direction.
+- Every non-date field in **Creation and publication** is linkable. Creation
+  and publication dates, including Jewish dates, keep their existing display.
+- An adjacent arrow opens the HTTP(S) authority record when available.
+- Each search matches the same property using its authority URI, linked resource
+  ID, or stored text. Creation, publication, and holdings places remain distinct;
+  names likewise search their own property, separately for each role,
+  vocabulary, and Yiddish variant.
+- Different authority IDs and unlinked spelling variants are not merged.
+- Native exact search trims query input. Leading whitespace or trailing
+  newlines in saved names can prevent a match; the theme does not clean metadata.
+
 ### Holdings and access
 
 - Work, Manuscript, and Printed Book pages show `yido:institution`, `yido:place`,

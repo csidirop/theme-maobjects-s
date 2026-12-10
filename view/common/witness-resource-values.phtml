@@ -37,9 +37,9 @@ $isRtlTerm = static function ($term) {
 // Retain Omeka's data-type rendering, adding the adaptations used in the Work accordion for booleans, resource links, and Hebrew-script values.
 $renderValue = function ($value, $rtl = false, $includeAnnotations = null, $holdingInstitution = null) use ($escape, $translate, $lang, $showValueAnnotations) {
     $includeAnnotations = $includeAnnotations ?? true;
-    $holdingsHtml = $this->HoldingsValue($value, $holdingInstitution);
-    if ($holdingsHtml !== null) {
-        $html = $holdingsHtml;
+    $metadataHtml = $this->MetadataBrowseValue($value, $holdingInstitution);
+    if ($metadataHtml !== null) {
+        $html = $metadataHtml;
     } elseif ('boolean' === $value->type()) {
         $isTrue = in_array(strtolower(trim((string) $value->value())), ['1', 'true'], true);
         $label = $translate($isTrue ? 'Yes' : 'No');

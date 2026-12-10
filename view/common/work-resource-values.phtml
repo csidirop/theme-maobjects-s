@@ -49,9 +49,9 @@ $isRtlTerm = static function ($term) {
 // accessible state icons for the former and site-context links for the latter.
 $renderValue = function ($value, $rtl = false, $includeAnnotations = null, $holdingInstitution = null) use ($escape, $translate, $lang, $showValueAnnotations) {
     $includeAnnotations = $includeAnnotations ?? false;
-    $holdingsHtml = $this->HoldingsValue($value, $holdingInstitution);
-    if ($holdingsHtml !== null) {
-        $html = $holdingsHtml;
+    $metadataHtml = $this->MetadataBrowseValue($value, $holdingInstitution);
+    if ($metadataHtml !== null) {
+        $html = $metadataHtml;
     } elseif ('boolean' === $value->type()) {
         $isTrue = in_array(strtolower(trim((string) $value->value())), ['1', 'true'], true);
         $label = $translate($isTrue ? 'Yes' : 'No');

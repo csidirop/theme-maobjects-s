@@ -4,13 +4,33 @@ namespace OmekaTheme\Helper;
 use Laminas\View\Helper\AbstractHelper;
 
 /**
- * Render holdings links using Omeka's native property search.
+ * Render selected metadata links using Omeka's native property search.
  * Null delegates unrelated data types to the normal resource value renderer.
  * Only the value content is returned; the calling view retains language tags
  * and value annotations around it.
  */
-class HoldingsValue extends AbstractHelper
+class MetadataBrowseValue extends AbstractHelper
 {
+    // Keep searches role-specific: a publication place does not search holdings
+    // or creation places. Other properties retain Omeka's default rendering.
+    private const BROWSE_PROPERTIES = [
+        'yido:institution' => 'holdings-institution-link',
+        'yido:place' => 'holdings-place-link',
+        'yido:placeOfPublication' => 'metadata-publication-place-link',
+        'yido:placeOfCreation' => 'metadata-creation-place-link',
+        'yido:publisher' => 'metadata-publisher-link',
+        'yido:publisherYiddish' => 'metadata-publisher-link',
+        'yido:compiler' => 'metadata-compiler-link',
+        'yido:compilerYiddish' => 'metadata-compiler-link',
+        'yido:redactor' => 'metadata-editor-link',
+        'yido:redactorYiddish' => 'metadata-editor-link',
+        'dcterms:creator' => 'metadata-creator-link',
+        'yido:creator' => 'metadata-creator-link',
+        'yido:creatorYiddish' => 'metadata-creator-link',
+        'yido:author' => 'metadata-author-link',
+        'yido:authorYiddish' => 'metadata-author-link',
+    ];
+
     /**
      * A paired holdings row supplies $holdingInstitution. Without that context,
      * shelfmarks can use a sole institution on the resource as a fallback.
@@ -23,12 +43,20 @@ class HoldingsValue extends AbstractHelper
         if ('yido:callNumber' === $term && 'literal' === $value->type()) {
             return $this->renderShelfmarks($value, $holdingInstitution);
         }
-        if (in_array($term, ['yido:institution', 'yido:place'], true)) {
-            return $this->renderAuthorityValue($value, $term);
+        if (isset(self::BROWSE_PROPERTIES[$term])) {
+            return $this->renderAuthorityValue($value, self::BROWSE_PROPERTIES[$term]);
         }
         return null;
     }
 
+    /**
+     * Link the complete saved shelfmark field together with its institution.
+     * Use the paired row's institution, or the resource's sole institution as
+     * a fallback. Missing or ambiguous context leaves escaped plain text.
+     * Line breaks are preserved for display; individual lines are not searched.
+     *
+     * @return string Escaped HTML, with a browse link when context permits.
+     */
     private function renderShelfmarks($value, $holdingInstitution)
     {
         $text = (string) $value->value();
@@ -62,7 +90,14 @@ class HoldingsValue extends AbstractHelper
         ];
     }
 
-    private function renderAuthorityValue($value, $term)
+    /**
+     * Link a supported metadata value to matches within the same property.
+     * Show the linked resource's localized title, stored label, or search text.
+     * An HTTP(S) authority URI gets a separate arrow beside the browse link.
+     *
+     * @return string|null Escaped HTML, or null when the search text is blank.
+     */
+    private function renderAuthorityValue($value, $linkClass)
     {
         $view = $this->getView();
         $filter = $this->propertyFilter($value);
@@ -73,7 +108,6 @@ class HoldingsValue extends AbstractHelper
         $label = $linkedResource
             ? $linkedResource->displayTitle(null, $view->lang())
             : ($value->value() ?: $filter['text']);
-        $linkClass = 'yido:place' === $term ? 'holdings-place-link' : 'holdings-institution-link';
         $html = $this->browseLink($label, ['property' => [$filter]], $linkClass);
         // Keep HTTP(S) authority records separately accessible.
         $uri = $value->uri();
@@ -81,7 +115,7 @@ class HoldingsValue extends AbstractHelper
             $escape = $view->plugin('escapeHtml');
             $authorityLabel = $escape(sprintf($view->translate('Authority record for %s'), $label));
             $html .= sprintf(
-                ' <a class="holdings-authority-link" href="%s" aria-label="%s" title="%s">&#8599;</a>',
+                ' <a class="metadata-authority-link" href="%s" aria-label="%s" title="%s">&#8599;</a>',
                 $escape($uri), $authorityLabel, $authorityLabel
             );
         }
